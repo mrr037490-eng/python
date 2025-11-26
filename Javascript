@@ -1,0 +1,45 @@
+const express = require("express");
+const multer = require("multer");
+const { exec } = require("child_process");
+const AdmZip = require("adm-zip");
+const fs = require("fs");
+const path = require("path");
+
+const app = express();
+app.use(express.static("public"));
+const upload = multer({ dest: "uploads/" });
+
+if (!fs.existsSync("tools")) fs.mkdirSync("tools");
+
+app.post("/upload", upload.single("file"), (req, res) => {
+    if (!req.file) return res.json({ message: "لم يتم اختيار ملف" });
+
+    const run = req.body.run;
+    const tempPath = req.file.path;
+    const fileName = req.file.originalname;
+    const savePath = path.join("tools", fileName);
+
+    // نقل الملف من uploads إلى tools
+    fs.renameSync(tempPath, savePath);
+
+    // لو Zip → فك الضغط
+    if (fileName.endsWith(".zip")) {
+        const zip = new AdmZip(savePath);
+        zip.extractAllTo("tools/", true);
+        fs.unlinkSync(savePath);
+    }
+
+    // تشغيل الأداة إذا py
+    if (run === "yes" && fileName.endsWith(".py")) {
+        exec(`python3 tools/${fileName}`, (err, stdout, stderr) => {
+            return res.json({
+                message: "تم رفع الأداة + تشغيلها",
+                output: stdout || stderr
+            });
+        });
+    } else {
+        return res.json({ message: "تم رفع الأداة بنجاح" });
+    }
+});
+
+app.listen(3000, () => console.log("Server running on http://localhost:3000"));
