@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>رفع أدوات بايثون</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>رفع أدوات Python</h1>
+
+    <form id="uploadForm">
+        <label>اختر أداة بايثون (py/zip)</label>
+        <input type="file" id="file" name="file" accept=".py,.zip" required>
+
+        <label>هل تريد تشغيل الأداة بعد الرفع؟</label>
+        <select id="run">
+            <option value="no">لا</option>
+            <option value="yes">نعم</option>
+        </select>
+
+        <button type="submit">رفع</button>
+    </form>
+
+    <pre id="log" class="log"></pre>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
